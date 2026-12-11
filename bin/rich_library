@@ -1,0 +1,263 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# dependencies = [
+#     "rich>=15.0.0",
+# ]
+# ///
+
+
+# https://calmcode.io/course/rich/introduction
+# 1. Introduction
+
+from rich import print
+
+print(f"I wonder what this looks like 1 + 1 = {1 + 1}")
+print({"a": [1, 2, 3], "b" : {"c" : 1}})
+
+# =============
+print('\n' * 3)
+# =============
+# 2. Style
+
+from rich.console import Console
+
+console = Console()
+
+console.print("This is some text.")
+console.print("This is some text.", style="bold")
+console.print("This is some text.", style="bold underline")
+console.print("This is some text.", style="bold underline red")
+console.print("This is some text.", style="bold underline red on black")
+
+# =============
+print('\n' * 3)
+# =============
+# 3. Emphasis
+
+console.print("[bold]This [underline]is[/] some text.[/]")
+
+# =============
+print('\n' * 3)
+# =============
+# 4. Theme
+
+from rich.theme import Theme
+
+custom_theme = Theme({
+    "good" : "green",
+    "bad": "bold red"
+})
+
+console = Console(theme=custom_theme)
+console.print("File downloaded!", style="good")
+console.print("File corrupted!", style="bad")
+console.print("The internet is [bad]down![/bad]")
+
+# =============
+print('\n' * 3)
+# =============
+# 5. Emoji
+
+console.print(":thumbs_up: File downloaded!")
+
+# =============
+print('\n' * 3)
+# =============
+# 6. Log
+
+import time
+
+console = Console()
+for i in range(10):
+    console.log(f"I am about to sleep={i}")
+    time.sleep(0.2)
+    console.log(f"But I am briefly awake now.")
+
+# =============
+print('\n' * 3)
+# =============
+# 7. Traceback
+
+from rich.traceback import install
+install()
+
+def add_two(n1, n2):
+    console.log("About to add two numbers.", log_locals=True)
+    return n1 + n2
+
+console = Console()
+for i in range(10):
+    time.sleep(0.2)
+    add_two(1, i)
+# add_two(1, 'a')
+
+# =============
+print('\n' * 3)
+# =============
+# 8. Save
+
+# add_two już istnieje wcześniej
+
+try:
+    console = Console(record=True)
+    for i in range(10):
+        time.sleep(0.2)
+        add_two(1, i)
+    add_two(1, 'a')
+except:
+    console.print_exception()
+
+console.save_html("demo.html")
+
+# =============
+print('\n' * 3)
+# =============
+# 9. Trees
+
+from rich.tree import Tree
+
+console = Console(record=True, width=100)
+
+tree = Tree("🙂 [link=https://koaning.io]Vincent D. Warmerdam", guide_style="bold bright_black")
+
+python_tree = tree.add("📦 Open Source Packages", guide_style="bright_black")
+python_tree.add("[bold link=https://scikit-lego.netlify.app/]scikit-lego[/] - [bright_black]lego bricks for sklearn")
+python_tree.add("[bold link=https://koaning.github.io/human-learn/]human-learn[/] - [bright_black]rule-based components for sklearn")
+
+online_tree = tree.add("⭐ Online Projects", guide_style="bright_black")
+online_tree.add("[bold link=https://koaning.io]koaning.io[/]   - [bright_black]personal blog")
+online_tree.add("[bold link=https://calmcode.io]calmcode.io[/]  - [bright_black]dev education service")
+
+talk_tree = tree.add("🎙️ Popular Talks", guide_style="bright_black")
+talk_tree.add("[bold link=https://youtu.be/qcrR-Hd0LhI?t=542]Optimal Benchmarks and Other Failures[/]")
+talk_tree.add("[bold link=https://www.youtube.com/watch?v=nJAmN6gWdK8]Playing by the Rules-Based-Systems[/]")
+
+employer_tree = tree.add("👨‍💻 Employer", guide_style="bright_black")
+employer_tree.add("[bold link=https://rasa.com]Rasa[/] - [bright_black]conversational software")
+
+console.print(tree)
+console.print("")
+console.print("[green]Follow me on twitter [bold link=https://twitter.com/fishnets88]@fishnets88[/]")
+
+CONSOLE_HTML_FORMAT = """\
+<pre style="font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">{code}</pre>
+"""
+
+console.save_html("README.md", inline_styles=True, code_format=CONSOLE_HTML_FORMAT)
+
+# -------------
+
+"""
+Simple tree-render from the command line.
+Originally from: https://github.com/willmcgugan/rich/blob/master/examples/tree.py
+"""
+
+import os
+import pathlib
+import sys
+
+from rich import print
+from rich.filesize import decimal
+from rich.markup import escape
+from rich.text import Text
+from rich.tree import Tree
+
+
+def walk_directory(directory: pathlib.Path, tree: Tree) -> None:
+    """Recursively build a Tree with directory contents."""
+    # Sort dirs first then by filename
+    paths = sorted(
+        pathlib.Path(directory).iterdir(),
+        key=lambda path: (path.is_file(), path.name.lower()),
+    )
+    for path in paths:
+        # Remove hidden files
+        if path.name.startswith("."):
+            continue
+        if path.parts[-1] == "venv":
+            continue
+        if path.is_dir():
+            style = "dim" if path.name.startswith("__") else ""
+            branch = tree.add(
+                f"[bold magenta]:open_file_folder: [link file://{path}]{escape(path.name)}",
+                style=style,
+                guide_style=style,
+            )
+            walk_directory(path, branch)
+        else:
+            text_filename = Text(path.name, "green")
+            text_filename.highlight_regex(r"\..*$", "bold red")
+            text_filename.stylize(f"link file://{path}")
+            file_size = path.stat().st_size
+            text_filename.append(f" ({decimal(file_size)})", "blue")
+            icon = "🐍 " if path.suffix == ".py" else "📄 "
+            tree.add(Text(icon) + text_filename)
+
+
+try:
+    directory = os.path.abspath(sys.argv[1])
+except IndexError:
+    print("[b]Usage:[/] python tree.py <DIRECTORY>")
+else:
+    tree = Tree(
+        f":open_file_folder: [link file://{directory}]{directory}",
+        guide_style="bold bright_blue",
+    )
+    walk_directory(pathlib.Path(directory), tree)
+    print(tree)
+
+# =============
+print('\n' * 3)
+# =============
+# 10. Tables
+
+from rich.table import Table
+
+table = Table(title="Pandas Versions")
+
+table.add_column("Released", style="cyan")
+table.add_column("Version Number", justify="right", style="magenta")
+table.add_column("Description", style="green")
+
+table.add_row("May 29, 2020", "v1.0.4", "Just an update.")
+table.add_row("Mar 18, 2020", "v1.0.3", "Just an update.")
+table.add_row("Mar 15, 2020", "v1.0.2", "Just an update.")
+table.add_row("Feb 05, 2020", "v1.0.1", ":thumbs_up: [underline]Big[/] update.")
+
+console = Console()
+console.print(table)
+
+# =============
+print('\n' * 3)
+# =============
+# 11. Constructions
+
+
+from rich.columns import Columns
+from rich.console import Console
+from rich.panel import Panel
+from rich.markdown import Markdown
+
+md1 = """
+# Hello World
+
+## This is Markdown
+
+And it renders *very* **nicely**!
+"""
+
+md2 = """
+## This is Markdown, Again
+
+With code!
+
+```python
+print("hello world")
+```
+"""
+
+console = Console(record=True)
+panel_1 = Panel.fit(Markdown(md1), title="panel one", width=60)
+panel_2 = Panel.fit(Markdown(md2), title="panel two", width=60)
+console.print(Columns([panel_1, panel_2]))

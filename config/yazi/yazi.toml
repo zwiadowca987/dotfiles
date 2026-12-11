@@ -4,30 +4,34 @@ show_hidden = true
 
 [opener]
 edit = [
-  { run = 'nvim "$@"',      desc = "Neovim",         block = true },
-  { run = 'emacs "$@"',     desc = "Emacs GUI",      block = true },
-  { run = 'emacs -nw "$@"', desc = "Emacs Terminal", block = true },
-  { run = 'vi "$@"',        desc = "Vim",            block = true },
-  { run = 'kwrite "$@" &',  desc = "KWrite",         for = "unix" },
+  { run = 'nvim %s',             desc = "Neovim",         block = true },
+  { run = 'emacs %s',            desc = "Emacs GUI",      block = true },
+  { run = 'emacs -nw %s',        desc = "Emacs Terminal", block = true },
+  { run = 'vi %s',               desc = "Vim",            block = true },
+  { run = 'kwrite %s &',         desc = "KWrite",         for = "unix" },
 ]
+
 open = [
-  { run = 'xdg-open "$@"', desc = "Domyślna aplikacja" },
+  { run = 'xdg-open %s1',        desc = "Domyślna aplikacja" },
 ]
+
 reveal = [
-  { run = 'dolphin "$1" &', desc = "Dolphin", for = "unix" },
+  { run = 'dolphin %s1 &',       desc = "Dolphin",         for = "unix" },
 ]
+
 extract = [
-  { run = 'unar "$1"',    desc = "unar (auto)" },
-  { run = 'tar -xf "$1"', desc = "tar" },
-  { run = '7z x "$1"',    desc = "7-zip" },
-  { run = 'unzip "$1"',   desc = "unzip" },
+  { run = 'unar %s1',            desc = "unar (auto)" },
+  { run = 'tar -xf %s1',         desc = "tar" },
+  { run = '7z x %s1',            desc = "7-zip" },
+  { run = 'unzip %s1',           desc = "unzip" },
 ]
+
 compress = [
-  { run = 'tar -czf "${1%/}.tar.gz" "$@"',  desc = "tar.gz" },
-  { run = 'tar -cjf "${1%/}.tar.bz2" "$@"', desc = "tar.bz2" },
-  { run = 'tar -cJf "${1%/}.tar.xz" "$@"',  desc = "tar.xz" },
-  { run = '7z a "${1%/}.7z" "$@"',          desc = "7zip" },
-  { run = 'zip -r "${1%/}.zip" "$@"',       desc = "zip" },
+  { run = 'tar -czf "%s1.tar.gz" %s',  desc = "tar.gz" },
+  { run = 'tar -cjf "%s1.tar.bz2" %s', desc = "tar.bz2" },
+  { run = 'tar -cJf "%s1.tar.xz" %s',  desc = "tar.xz" },
+  { run = '7z a "%s1.7z" %s',          desc = "7zip" },
+  { run = 'zip -r "%s1.zip" %s',       desc = "zip" },
 ]
 
 [open]
