@@ -9,6 +9,12 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
+# Python some catalogue
+dist/
+
+# Rust binary
+target/
+
 # Editor backups
 *~
 
