@@ -1,0 +1,24 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = [
+#     "pyautogui>=0.9.54",
+# ]
+# ///
+
+from pathlib import Path
+import time
+import pyautogui as pg
+
+time.sleep(10)
+
+animals_path = Path.home() / "Dokumenty" / "animals.txt"
+sentence = "Saben is a"
+
+with animals_path.open("r", encoding="utf-8") as animals:
+    for line in animals:
+        animal = line.strip()
+        if not animal:
+            continue
+        pg.write(f"{sentence} {animal}")
+        pg.press("Enter")
+        time.sleep(5)
